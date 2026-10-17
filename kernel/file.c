@@ -177,3 +177,14 @@ filewrite(struct file *f, uint64 addr, int n)
 
   return ret;
 }
+
+uint64
+knopenfile(void)
+{
+    struct file *f;
+    uint64 n = 0;
+    for(f = ftable.file; f < &ftable.file[NFILE]; f++) {
+        if(f->ref > 0) n++;
+    }
+    return n;
+}

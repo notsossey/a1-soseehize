@@ -1,3 +1,4 @@
+#include "uproc.h"
 #include "types.h"
 #include "param.h"
 #include "memlayout.h"
@@ -155,6 +156,7 @@ found:
 static void
 freeproc(struct proc *p)
 {
+  p->tracemask = 0;
   if (p->trapframe)
     kfree((void *)p->trapframe);
   p->trapframe = 0;
@@ -274,6 +276,7 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
+  np->tracemask = p->tracemask;
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -700,4 +703,32 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+
+uint64
+knproc(void)
+{
+    struct proc *p;
+    uint64 n = 0;
+    for(p = proc; p < &proc[NPROC]; p++) {
+        if(p->state != UNUSED) n++;
+    }
+    return n;
+}
+
+int
+kgetprocs(struct uproc *up, int max)
+{
+    struct proc *p;
+    int n = 0;
+    for(p = proc; p < &proc[NPROC] && n < max; p++) {
+        if(p->state == UNUSED) continue;
+        up[n].pid   = p->pid;
+        up[n].ppid  = p->parent ? p->parent->pid : 0;
+        up[n].state = p->state;
+        up[n].sz    = p->sz;
+        memmove(up[n].name, p->name, sizeof(p->name));
+        n++;
+    }
+    return n;
 }

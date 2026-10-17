@@ -1,3 +1,4 @@
+#include "uproc.h"
 #include "types.h"
 #include "riscv.h"
 #include "defs.h"
@@ -6,6 +7,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "sysinfo.h"
 
 uint64
 sys_exit(void)
@@ -109,4 +111,42 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_trace(void)
+{
+    int mask;
+    argint(0, &mask);
+    myproc()->tracemask = mask;
+    return 0;
+}
+
+
+uint64
+sys_sysinfo(void)
+{
+    uint64 addr;
+    argaddr(0, &addr);
+    struct sysinfo info;
+    info.freemem   = kfreemem();
+    info.nproc     = knproc();
+    info.nopenfile = knopenfile();
+    if(either_copyout(1, addr, &info, sizeof(info)) < 0)
+        return -1;
+    return 0;
+}
+
+uint64
+sys_getprocs(void)
+{
+    uint64 addr;
+    int max;
+    argaddr(0, &addr);
+    argint(1, &max);
+    struct uproc up[NPROC];
+    int n = kgetprocs(up, max);
+    if(either_copyout(1, addr, up, n * sizeof(struct uproc)) < 0)
+        return -1;
+    return n;
 }

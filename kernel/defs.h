@@ -1,3 +1,5 @@
+#include "uproc.h"
+
 // clang-format off
 struct buf;
 struct context;
@@ -27,6 +29,7 @@ void            consputc(int);
 int             kexec(char*, char**);
 
 // file.c
+uint64          knopenfile(void);
 struct file*    filealloc(void);
 void            fileclose(struct file*);
 struct file*    filedup(struct file*);
@@ -57,6 +60,7 @@ void            itrunc(struct inode*);
 void            ireclaim(int);
 
 // kalloc.c
+uint64          kfreemem(void);
 void*           kalloc(void);
 void            kfree(void *);
 void            kinit(void);
@@ -79,6 +83,8 @@ void            panic(char*) __attribute__((noreturn));
 void            printkinit(void);
 
 // proc.c
+int             kgetprocs(struct uproc*, int);
+uint64          knproc(void);
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);
